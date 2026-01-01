@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPMS Presentation</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: #1e1e1e;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .slide-container {
+        width: 80%;
+        max-width: 900px;
+        min-height: 500px;
+        background: #2c2c2c;
+        border-radius: 10px;
+        box-shadow: 0 0 20px #000;
+        padding: 30px;
+        margin-top: 30px;
+        position: relative;
+    }
+    h2 {
+        color: #00bcd4;
+    }
+    p {
+        font-size: 1.1rem;
+        line-height: 1.5rem;
+    }
+    .nav-buttons {
+        margin-top: 20px;
+    }
+    button {
+        background: #00bcd4;
+        border: none;
+        padding: 10px 20px;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 0 10px;
+        border-radius: 5px;
+    }
+    button:hover {
+        background: #0097a7;
+    }
+    .slide-number {
+        position: absolute;
+        bottom: 10px;
+        right: 20px;
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+    /* Modal */
+    #imageModal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.95);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 20px;
+    }
+    #imageModal img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border: 3px solid #00bcd4;
+        border-radius: 5px;
+        box-shadow: 0 0 30px #000;
+    }
+    #imageModal span {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        font-size: 50px;
+        cursor: pointer;
+        color: #fff;
+    }
+    .image-link {
+        color: #ff9800;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+    <div id="slideContent"></div>
+    <div class="slide-number" id="slideNumber"></div>
+</div>
+
+<div class="nav-buttons">
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal">
+    <span id="closeModal">&times;</span>
+    <img id="modalImg" src="m1.png">
+</div>
+
+<script>
+const slides = [
+    { title: "Slide 1: Title", content: "Vehicle Parking Management System (VPMS)\nEfficient & Automated Vehicle and Parking Management for Institutional Environments" },
+    { title: "Slide 2: Introduction", content: "• Modern institutions face complex vehicle and parking management challenges.\n• Traditional manual systems are inefficient, error-prone, and not scalable.\n• VPMS provides a computerized, structured solution for vehicle operations, parking allocation, and violation management.\n• Ideal for large-scale campuses like Hawassa University IoT Campus." },
+    { title: "Slide 3: Key Features of VPMS", content: "• Tracks every vehicle, linking it to its department and authorized parking space.\n• Records parking violations (unauthorized parking, overstay) with fines and compliance reports.\n• Maintains clear records of fleet, drivers, and parking utilization.\n• Provides a centralized platform for administrators and users." },
+    { title: "Slide 4: System Overview", content: "• Vehicles: Unique ID, registration, make, model, year, color, department.\n• Departments: Unique ID, name, locations, assets tracking.\n• Drivers: Unique ID, associated with departments, may operate multiple vehicles.\n• VehicleDriverAssignment: Tracks assignments with start/end dates for historical records.\n• Parking Lots: Unique ID, name, locations, capacities.\n• Violations: Linked to vehicles, records type, fine, date for compliance enforcement.\n• Ensures streamlined operations, accountability, and transparent reporting." },
+    { title: "Slide 5: General Objective", content: "To design and implement a robust, efficient, and scalable VPMS that:\n• Secures management of vehicles, drivers, parking spaces, and violations.\n• Supports high performance, data integrity, and concurrency control.\n• Provides extensibility for future institutional needs." },
+    { title: "Slide 6: Specific Objectives", content: "1. Concurrency Control: Prevent conflicts during simultaneous updates.\n2. Data Integrity: Ensure consistency across vehicles, drivers, departments, and parking lots.\n3. Violation Tracking & Analytics: Record violations, calculate fines, generate reports.\n4. Resource Optimization: Efficient handling of large datasets with indexing and optimized queries.\n5. Modularity & Extensibility: Scalable schema for future extensions (IoT sensors, scheduling, inspection logs).\n6. Security & Access Control: Role-based access for sensitive operations.\n7. Recovery & Backup: Maintain ACID compliance and prevent data loss." },
+    { title: "Slide 7: Benefits", content: "• Reduced paperwork and manual errors.\n• Improved administrative efficiency and accountability.\n• Timely decision-making and resource optimization.\n• Scalable and secure for future institutional growth." },
+    { title: "Slide 8: Database Design", content: "ER-Diagram", image: "m2.png" },
+    { title: "Slide 9: Mapping", content: "Database Mapping Diagram", image: "m3.png" },
+    { title: "Slide 10: Data Integrity in VPMS", content: "Ensuring Accuracy and Consistency\n• Primary Keys: Each table has a unique identifier\n• Foreign Keys: Maintain valid relationships\n• Constraints: Ensure correct data\n• Cascading Updates: Changes in parent tables propagate automatically\n• Outcome: Accurate, consistent, and reliable database" },
+    { title: "Slide 11: VPMS Database Schema", content: "Logical Organization under a Single Schema (VP)\n• Total Tables: 9\n• Key Notes: Department: Reference table, 3 records; Vehicle & Violation: Largest tables; Driver: ~500 records; VehicleDriverAssignment: Manages many-to-many relationships; Supporting Tables: ParkingLot, DepartmentAsset, location tables (<30 records each)" },
+    { title: "Slide 12: Performance Considerations", content: "Optimizing Queries for Large Tables\n• Largest tables: Driver, Vehicle, Violation\n• Key techniques for efficiency: Early Selection, Join Optimization, Indexing\n• Goal: High-performance database operations" },
+    
+    // Merged Slide: 13,14,15
+    { title: "Slide 13: Query Optimization & Issues", content: "Query Optimization Techniques Overview\n\nImportance of Query Optimization:\n• VPMS handles large datasets: Vehicles, Drivers, Violations.\n• Poorly written queries can lead to slow performance, high server load, inefficient resource usage.\n• Goal: Make queries faster, efficient, and scalable.\n\nCommon Issues in Queries:\n1. Filtering applied too late\n2. Cartesian products\n3. Selecting all columns\n4. No indexing\n5. Late selection of critical data" },
+
+    // Merged Slide: 16,17,18,19,20
+    { title: "Slide 14: Optimization Solutions", content: "Solution 1 – Early Filtering:\n• Apply filters before joining tables\n• Reduces rows for subsequent operations\n• Benefit: Faster query execution and less data processed\n\nSolution 2 – Proper Joins:\n• Avoid Cartesian products by using explicit joins\n• Clearly define relationships between tables\n• Benefit: Eliminates unnecessary row combinations and improves clarity\n\nSolution 3 – Projection Push-Down:\n• Select only needed columns instead of SELECT *\n• Reduces data volume and memory usage\n• Benefit: Faster processing and more readable results\n\nSolution 4 – Indexing:\n• Create indexes on frequently searched columns (VehicleID, DriverID)\n• Benefit: Significantly improved query speed\n\nSolution 5 – Combining Techniques:\n• Apply early filtering, proper joins, projection, and indexes together\n• Benefit: Maximizes query performance and efficiency" },
+
+    // Remaining slides
+    { title: "Slide 21: Scenario Overview", content: "Departments Involved: Logistics, Maintenance, Security\nTask: Assign drivers to vehicles\nPotential Problem: Multiple departments may assign drivers to the same vehicle at the same time" },
+    { title: "Slide 22: Why Conflicts Occur", content: "Vehicles are shared resources across departments\nConcurrent assignments can lead to Lost Updates and Deadlocks\nConflicts depend on the order and timing of transactions" },
+    { title: "Slide 23: Example Setup", content: "Vehicle V10 and V20 are currently unassigned\nTwo departments try to assign different drivers simultaneously\nSystem must ensure data integrity and consistency" },
+    { title: "Slide 24: Serializable Schedule", content: "Transactions are executed in a way that produces a correct final state\nExample: T1 assigns Vehicle V10, T2 assigns Vehicle V20\nResult: No conflicts" },
+    { title: "Slide 25: Non-Serializable Schedule", content: "Both departments try to assign V10 at the same time\nSequence of events: Lost update occurs\nProblem: Data inconsistency" },
+    { title: "Slide 26: Deadlock Scenario", content: "Transactions block each other\nResult: Both transactions wait indefinitely → deadlock\nSolution: SQL Server detects deadlocks and rolls back one transaction" },
+    { title: "Slide 27: What is RBAC?", content: "RBAC = Role-Based Access Control\nControls who can do what in VPMS based on user roles\nEnsures security, accountability, data integrity" },
+    { title: "Slide 28: RBAC Image", content: "Click image to view", image: "m4.png" },
+    { title: "Slide 29: Audit Trail in VPMS", content: "Keeps a record of all database activities\nTracks changes made by users\nPurpose: Accountability, monitoring, compliance" },
+    { title: "Slide 30: Triggers in VPMS", content: "Automatic actions executed in response to database events\nBenefits: Enforces business rules, improves consistency, reduces manual intervention" },
+    { title: "Slide 31: Backup Strategies Overview", content: "Backups ensure data recovery in case of failure\nVPMS uses: Full Backup, Differential Backup, Transaction Log Backup" },
+    { title: "Slide 32: Full Backup", content: "Complete copy of the entire database\nBenefit: Reliable starting point for all recovery operations" },
+    { title: "Slide 33: Differential Backup", content: "Saves only data changed since last full backup\nBenefit: Efficient recovery with less storage and time" },
+    { title: "Slide 34: Transaction Log Backup", content: "Records every individual transaction\nBenefit: Zero data loss, precise recovery" },
+];
+
+let currentSlide = 0;
+const slideContent = document.getElementById('slideContent');
+const slideNumber = document.getElementById('slideNumber');
+const imageModal = document.getElementById('imageModal');
+const modalImg = document.getElementById('modalImg');
+const closeModal = document.getElementById('closeModal');
+
+function showSlide(index){
+    if(index < 0) index = 0;
+    if(index >= slides.length) index = slides.length - 1;
+    currentSlide = index;
+
+    const slide = slides[currentSlide];
+    let html = `<h2>${slide.title}</h2><p>${slide.content.replace(/\n/g,'<br>')}</p>`;
+
+    if(slide.image){
+        html += `<p><a class="image-link" href="#" data-img="${slide.image}">Click to view image</a></p>`;
+    }
+
+    slideContent.innerHTML = html;
+    slideNumber.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+
+    const imageLinks = document.querySelectorAll('.image-link');
+    imageLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const imgSrc = link.getAttribute('data-img');
+            modalImg.src = imgSrc;
+            imageModal.style.display = 'flex';
+        });
+    });
+}
+
+// Navigation
+document.getElementById('prevBtn').addEventListener('click', ()=> showSlide(currentSlide-1));
+document.getElementById('nextBtn').addEventListener('click', ()=> showSlide(currentSlide+1));
+closeModal.addEventListener('click', ()=> imageModal.style.display='none');
+window.addEventListener('click', (e)=> { if(e.target==imageModal) imageModal.style.display='none'; });
+
+// Keyboard navigation
+window.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight') showSlide(currentSlide+1);
+    if(e.key === 'ArrowLeft') showSlide(currentSlide-1);
+    if(e.key === 'Escape') imageModal.style.display='none';
+});
+
+showSlide(currentSlide);
+</script>
+
+</body>
+</html>
